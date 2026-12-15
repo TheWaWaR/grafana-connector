@@ -1,0 +1,26 @@
+[project]
+name = "grafana-connector"
+version = "2.0.0"
+description = "AI-assisted Grafana connector (Loki logs, PromQL, read-only SQL, dashboards, alerting, and guarded L1/L2/L3 writes) via local daemon + zero-credential Chrome proxy extension."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+grafana-connector = "grafana_connector.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/grafana_connector"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

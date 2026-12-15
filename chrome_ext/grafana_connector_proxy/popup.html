@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>grafana-connector zero-trust proxy</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --card: #f6f8fa;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --muted: #656d76;
+      --ok: #1a7f37;
+      --warn: #9a6700;
+      --err: #cf222e;
+      --accent: #0969da;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font: 12.5px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      width: 392px;
+      margin: 0;
+      padding: 12px;
+      color: var(--text);
+      background: var(--bg);
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 13.5px;
+      min-width: 0;
+    }
+    .brand img { width: 20px; height: 20px; flex-shrink: 0; }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .tag {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #ddf4ff;
+      color: #0969da;
+      font-weight: 500;
+    }
+    .lang-btn {
+      flex: 0 0 auto;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .lang-btn:hover { background: #f3f4f6; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-weight: 600;
+      font-size: 12px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin: 3px 0;
+      word-break: break-all;
+    }
+    .kv .k { color: var(--muted); flex-shrink: 0; }
+    .ok { color: var(--ok); font-weight: 500; }
+    .warn { color: var(--warn); font-weight: 500; }
+    .err { color: var(--err); font-weight: 500; }
+    .muted { color: var(--muted); }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+    }
+    .btn-row { display: flex; gap: 6px; margin-top: 8px; }
+    button {
+      flex: 1;
+      padding: 5px 8px;
+      font: inherit;
+      font-weight: 500;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: #f3f4f6; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    button.primary:hover:not(:disabled) { background: #0860ca; }
+    button.danger {
+      background: #ffebe9;
+      border-color: #ff818266;
+      color: var(--err);
+    }
+    button.sm {
+      flex: 0 0 auto;
+      padding: 3px 7px;
+      font-size: 11.5px;
+    }
+    .hidden { display: none !important; }
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pending-banner {
+      background: #ffebe9;
+      border: 1px solid #ff818266;
+      color: var(--err);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+    .instances-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .inst-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 8px;
+    }
+    .inst-item.disabled {
+      opacity: 0.68;
+    }
+    .inst-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+    .inst-name-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .inst-name {
+      font-weight: 600;
+      font-size: 12.5px;
+      word-break: break-all;
+    }
+    .pill {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 0 5px;
+      border-radius: 999px;
+      line-height: 1.6;
+      text-transform: uppercase;
+    }
+    .pill-default {
+      background: #ddf4ff;
+      color: #0969da;
+    }
+    .pill-protected {
+      background: #ffebe9;
+      color: #cf222e;
+    }
+    .pill-disabled {
+      background: #eaeef2;
+      color: #656d76;
+    }
+    .inst-url {
+      color: var(--muted);
+      word-break: break-all;
+      margin-bottom: 3px;
+    }
+    .inst-status {
+      font-size: 11.5px;
+      margin-bottom: 5px;
+      word-break: break-word;
+    }
+    .inst-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 5px;
+      border-top: 1px solid #eaeef2;
+    }
+    .inst-toggles {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mini-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11.5px;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+    .mini-toggle input {
+      margin: 0;
+    }
+    .inst-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    label.opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      margin: 5px 0;
+      cursor: pointer;
+    }
+    label.opt input { margin-top: 2px; }
+    .selected-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      margin: 6px 0 6px 18px;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+    .selected-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 2px 0;
+    }
+    .selected-item label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      flex: 1;
+      min-width: 0;
+      word-break: break-all;
+    }
+    .lease-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+    select {
+      font: inherit;
+      padding: 3px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="icons/icon48.png" alt="Grafana">
+      <span id="txtAppTitle">grafana-connector Proxy</span>
+    </div>
+    <div class="header-actions">
+      <span id="txtZeroDiskTag" class="tag">Zero-Disk</span>
+      <button id="btnLang" type="button" class="lang-btn" title="Switch language">中文</button>
+    </div>
+  </header>
+
+  <div id="pendingBanner" class="pending-banner hidden">
+    <div id="pendingText" style="font-weight:600; margin-bottom:5px;"></div>
+    <button id="btnFocusApproval" type="button" class="danger" style="width:100%;">Switch to Approval Window</button>
+  </div>
+
+  <div class="card">
+    <div class="switch-row" style="margin-bottom:6px;">
+      <label for="chkEnabled" id="lblEnableProxy" style="font-weight:600; cursor:pointer;">Enable Local Proxy Access</label>
+      <input type="checkbox" id="chkEnabled" checked>
+    </div>
+    <div class="kv">
+      <span class="k" id="lblDaemon">Local Daemon</span>
+      <span id="txtWs" class="muted">Loading…</span>
+    </div>
+    <div class="btn-row">
+      <button id="btnAuthorizeAll" type="button" class="primary hidden">Authorize All Domains</button>
+      <button id="btnProbe" type="button">Check Sessions</button>
+      <button id="btnReconnect" type="button" style="flex:0 0 auto;">Reconnect</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">
+      <span id="lblInstancesTitle">Configured Grafana Instances</span>
+      <span id="txtInstancesCount" class="muted" style="font-size:11px; font-weight:500;"></span>
+    </div>
+    <div id="instancesList" class="instances-list">
+      <div class="muted">Loading…</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">
+      <span id="lblWriteScopeTitle">Write Access Scope (Browser-Enforced)</span>
+      <span id="txtLease" class="warn" style="font-size:11px; font-weight:500;"></span>
+    </div>
+    <label class="opt">
+      <input type="radio" name="accessMode" value="read_only">
+      <span><b id="lblModeReadOnlyTitle">Read-Only (Default)</b><br><span id="lblModeReadOnlyDesc" class="muted"></span></span>
+    </label>
+    <label class="opt">
+      <input type="radio" name="accessMode" value="selected_instances">
+      <span><b id="lblModeSelectedTitle">Selected Instances Only</b><br><span id="lblModeSelectedDesc" class="muted"></span></span>
+    </label>
+
+    <div id="selectedInstancesBox" class="selected-box hidden"></div>
+
+    <label class="opt">
+      <input type="radio" name="accessMode" value="all_instances">
+      <span><b id="lblModeAllTitle">All Enabled Instances</b><br><span id="lblModeAllDesc" class="muted"></span></span>
+    </label>
+
+    <div id="leaseArea" class="lease-row hidden">
+      <span id="lblLease" class="muted">Write lease:</span>
+      <select id="selDuration">
+        <option id="optLease30m" value="30">30 minutes</option>
+        <option id="optLease2h" value="120">2 hours</option>
+        <option id="optLeaseForever" value="0">Until manually locked</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:0;">
+    <div class="section-title">
+      <span id="lblApprovalTitle">Out-of-Band Approval</span>
+    </div>
+    <label class="opt">
+      <input type="radio" name="approvalMode" value="high_risk">
+      <span><b id="lblApprovalHighRiskTitle">High-risk writes (Default)</b><br><span id="lblApprovalHighRiskDesc" class="muted"></span></span>
+    </label>
+    <label class="opt">
+      <input type="radio" name="approvalMode" value="all_writes">
+      <span><b id="lblApprovalAllWritesTitle">All writes</b><br><span id="lblApprovalAllWritesDesc" class="muted"></span></span>
+    </label>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="policy.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

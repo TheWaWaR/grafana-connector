@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Grafana Write Approval</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --card: #f6f8fa;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --muted: #656d76;
+      --danger: #cf222e;
+      --ok: #1a7f37;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font: 13px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      margin: 0;
+      padding: 16px;
+      color: var(--text);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .title-group img { width: 24px; height: 24px; flex-shrink: 0; }
+    h1 { font-size: 15px; margin: 0; }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #ffebe9;
+      color: var(--danger);
+    }
+    .lang-btn {
+      padding: 3px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .lang-btn:hover { background: #f3f4f6; }
+    .facts {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+    .fact-row {
+      display: flex;
+      gap: 10px;
+      margin: 3px 0;
+      word-break: break-all;
+    }
+    .fact-row .k {
+      width: 102px;
+      flex-shrink: 0;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+    .prot-pill {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 0 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      border-radius: 999px;
+      background: #ffebe9;
+      color: var(--danger);
+      vertical-align: middle;
+    }
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .panel-hdr {
+      background: var(--card);
+      padding: 6px 10px;
+      font-weight: 600;
+      font-size: 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    pre {
+      margin: 0;
+      padding: 10px;
+      font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: #fff;
+    }
+    .diff-add { color: #116329; background: #dafbe1; display: block; }
+    .diff-del { color: #82071e; background: #ffebe9; display: block; }
+    .diff-hdr { color: #0550ae; font-weight: 600; display: block; }
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      margin-top: 10px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+    button.action-btn {
+      padding: 8px 16px;
+      font: inherit;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+    }
+    button.action-btn:hover:not(:disabled) { background: #f3f4f6; }
+    button.approve {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+    button.approve:hover:not(:disabled) { background: #a40e26; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-group">
+      <img src="icons/icon48.png" alt="Grafana">
+      <h1 id="txtHeaderTitle">Grafana Write Operation Approval</h1>
+    </div>
+    <div class="header-right">
+      <span id="tierBadge" class="badge">Loading…</span>
+      <button id="btnLang" type="button" class="lang-btn" title="Switch language">中文</button>
+    </div>
+  </header>
+
+  <div class="facts">
+    <div class="fact-row">
+      <span id="lblFactInstance" class="k">Instance</span>
+      <span id="fInstanceWrap" class="mono" style="font-weight:600;">
+        <span id="fInstance"></span>
+        <span id="fProtectedTag" class="prot-pill hidden">[PROTECTED INSTANCE]</span>
+      </span>
+    </div>
+    <div class="fact-row">
+      <span id="lblFactUrl" class="k">Grafana URL</span>
+      <span id="fOrigin" class="mono"></span>
+    </div>
+    <div class="fact-row">
+      <span id="lblFactRequest" class="k">Verified HTTP</span>
+      <span id="fReq" class="mono" style="font-weight:600;"></span>
+    </div>
+    <div class="fact-row">
+      <span id="lblFactTarget" class="k">Target</span>
+      <span id="fTarget" class="mono"></span>
+    </div>
+    <div id="rowSummary" class="fact-row hidden">
+      <span id="lblFactSummary" class="k">Summary</span>
+      <span id="fSummary"></span>
+    </div>
+  </div>
+
+  <div class="scroll-area">
+    <div id="diffPanel" class="panel hidden">
+      <div class="panel-hdr">
+        <span id="lblDiffTitle">Change Preview / Diff</span>
+        <span id="lblDiffHint" style="font-weight:400; color:#656d76;">Verify against the wire payload below</span>
+      </div>
+      <pre id="preDiff"></pre>
+    </div>
+
+    <div class="panel">
+      <div class="panel-hdr">
+        <span id="lblPayloadTitle">Verified Wire Payload</span>
+        <span id="lblPayloadHint" style="font-weight:400; color:#1a7f37;">Enforced inside Chrome</span>
+      </div>
+      <pre id="preRaw"></pre>
+    </div>
+  </div>
+
+  <footer>
+    <span id="txtTimer" style="color:#656d76; font-size:12px;"></span>
+    <div class="btn-group">
+      <button id="btnReject" type="button" class="action-btn">Reject (Esc)</button>
+      <button id="btnApprove" type="button" class="action-btn approve" disabled>Approve &amp; Execute (2s)</button>
+    </div>
+  </footer>
+
+  <script src="i18n.js"></script>
+  <script src="approve.js"></script>
+</body>
+</html>

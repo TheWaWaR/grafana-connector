@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "grafana-connector zero-trust proxy",
+  "version": "2.0.0",
+  "description": "Zero-credential-exfiltration Grafana API proxy with browser-enforced multi-instance policy, read-only SQL guardrails, and out-of-band write approval.",
+  "permissions": [
+    "scripting",
+    "alarms",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:7788/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "grafana-connector zero-trust proxy",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  }
+}
